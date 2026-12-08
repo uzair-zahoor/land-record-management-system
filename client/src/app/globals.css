@@ -1,0 +1,32 @@
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  background-color: #F8FAFC;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Urdu Typography Optimization */
+[dir="rtl"] body,
+[dir="rtl"] * {
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Sans Arabic', Tahoma, sans-serif;
+}
+
+/* Print Specific Rules for Official Revenue Documents */
+@media print {
+  body {
+    background-color: #FFFFFF !important;
+  }
+  @page {
+    margin: 1cm;
+    size: auto;
+  }
+}
