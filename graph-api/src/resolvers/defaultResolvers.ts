@@ -1,6 +1,7 @@
 import { type Document, type Model } from 'mongoose';
 import {
   type ObjectTypeComposerWithMongooseResolvers,
+  type PaginationResolverOpts,
   resolverFactory,
 } from 'graphql-compose-mongoose';
 import { type ObjectTypeComposer, type Resolver, type ResolverResolveParams } from 'graphql-compose';
@@ -24,6 +25,18 @@ export const findManyLimitCustomisations = {
   },
 };
 
+function applySoftDeleteFilter(rp: DefaultResolveParams): DefaultResolveParams {
+  const existingFilter = (rp.args?.filter as Record<string, unknown>) || {};
+  rp.args = {
+    ...rp.args,
+    filter: {
+      isDeleted: { $ne: true },
+      ...existingFilter,
+    },
+  };
+  return rp;
+}
+
 export async function findByIdResolver<T extends Document>(
   rp: MinimalResolveParams,
   modelParams: ModelParams<T>,
@@ -46,15 +59,36 @@ export async function findManyResolver<T extends Document>(
   const model = makeModel<T>(modelParams) as unknown as Model<any>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const composer = tc as unknown as ObjectTypeComposer<any, GraphQLContext>;
-  const existingFilter = (rp.args?.filter as Record<string, unknown>) || {};
-  rp.args = {
-    ...rp.args,
-    filter: {
-      isDeleted: { $ne: true },
-      ...existingFilter,
-    },
-  };
+  applySoftDeleteFilter(rp as DefaultResolveParams);
   return resolverFactory.findMany(model, composer, opts).resolve(rp as DefaultResolveParams);
+}
+
+export async function countResolver<T extends Document>(
+  rp: MinimalResolveParams,
+  modelParams: ModelParams<T>,
+  tc: ObjectTypeComposerWithMongooseResolvers<T, GraphQLContext>,
+  opts?: Parameters<typeof resolverFactory.count>[2],
+) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const model = makeModel<T>(modelParams) as unknown as Model<any>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const composer = tc as unknown as ObjectTypeComposer<any, GraphQLContext>;
+  applySoftDeleteFilter(rp as DefaultResolveParams);
+  return resolverFactory.count(model, composer, opts).resolve(rp as DefaultResolveParams);
+}
+
+export async function paginationResolver<T extends Document>(
+  rp: MinimalResolveParams,
+  modelParams: ModelParams<T>,
+  tc: ObjectTypeComposerWithMongooseResolvers<T, GraphQLContext>,
+  opts?: PaginationResolverOpts,
+) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const model = makeModel<T>(modelParams) as unknown as Model<any>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const composer = tc as unknown as ObjectTypeComposer<any, GraphQLContext>;
+  applySoftDeleteFilter(rp as DefaultResolveParams);
+  return resolverFactory.pagination(model, composer, opts).resolve(rp as DefaultResolveParams);
 }
 
 export function deleteResolver<T extends Document>(
